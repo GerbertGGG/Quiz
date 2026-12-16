@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balladen- und Sprachquiz – Der Fischer</title>
+<style>
+  :root {
+    --navy: #17324d;
+    --blue: #3568a8;
+    --teal: #168b83;
+    --gold: #f2b544;
+    --paper: #fffdf8;
+    --ink: #203044;
+    --muted: #627186;
+    --line: #dce5ed;
+    --good: #16804a;
+    --bad: #b64343;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 10% 8%, #dff4f1 0 10%, transparent 32%),
+      radial-gradient(circle at 95% 10%, #fff0d5 0 8%, transparent 28%),
+      #f2f6fa;
+    min-height: 100vh;
+  }
+  .wrap { width: min(920px, 100%); margin: auto; padding: 22px 18px 44px; }
+  header {
+    background: linear-gradient(120deg, #17324d, #285b7d 65%, #168b83);
+    color: white; border-radius: 24px; padding: 26px;
+    box-shadow: 0 14px 34px #17324d25;
+  }
+  .tag {
+    display: inline-block; padding: 6px 11px; border-radius: 99px;
+    background: #ffffff22; font-size: .85rem; font-weight: 700; letter-spacing: .02em;
+  }
+  h1 { font-size: clamp(1.65rem, 4vw, 2.45rem); margin: 12px 0 7px; line-height: 1.12; }
+  header p { margin: 0; color: #e7f1f5; line-height: 1.5; }
+  .barrow { display:flex; justify-content:space-between; gap:12px; margin: 20px 2px 9px; color:var(--muted); font-weight:700; font-size:.92rem; }
+  .track { height: 10px; background:#dce7ed; border-radius:99px; overflow:hidden; }
+  .fill { height:100%; width:0; background:linear-gradient(90deg,var(--teal),#73c6a4); transition:width .25s ease; border-radius:99px; }
+  main { margin-top: 18px; }
+  .card {
+    background:var(--paper); border:1px solid #e8e9e5; border-radius:22px;
+    padding: clamp(19px, 4vw, 32px); box-shadow:0 10px 28px #213b5210;
+  }
+  .topic {
+    display:inline-block; color:#176c70; background:#e5f5f1; border-radius:99px;
+    padding:6px 11px; font-size:.82rem; font-weight:800; margin-bottom:13px;
+  }
+  h2 { font-size:clamp(1.25rem, 3vw, 1.7rem); line-height:1.3; margin:0 0 17px; color:var(--navy); }
+  .choices { display:grid; gap:10px; }
+  .choice {
+    display:flex; gap:12px; align-items:flex-start; padding:13px 15px;
+    border:2px solid var(--line); border-radius:15px; background:white;
+    cursor:pointer; line-height:1.4; transition:.15s ease;
+  }
+  .choice:hover { border-color:#82bcb6; background:#f8fffd; }
+  .choice:has(input:checked) { border-color:var(--blue); background:#eef5ff; }
+  .choice input { margin-top:4px; accent-color:var(--blue); transform:scale(1.15); flex:0 0 auto; }
+  .choice.correct { border-color:#65b98c; background:#effaf3; }
+  .choice.incorrect { border-color:#e39a91; background:#fff2ef; }
+  .imagebox {
+    overflow:hidden; border-radius:17px; margin:2px 0 18px;
+    border:1px solid #d8e4e7; background:#d9eff2;
+  }
+  .imagebox svg { display:block; width:100%; height:auto; max-height:260px; }
+  .caption { font-size:.85rem; color:var(--muted); margin:7px 2px 0; }
+  .hint {
+    border:0; background:#fff2cf; color:#62491c; border-radius:12px; padding:10px 14px;
+    font:inherit; font-weight:750; cursor:pointer; margin-top:16px;
+  }
+  .hint:hover { background:#ffe7a6; }
+  .hinttext { display:none; margin-top:10px; padding:12px 14px; border-left:4px solid var(--gold); background:#fff8e7; border-radius:8px 12px 12px 8px; line-height:1.45; }
+  .hinttext.show { display:block; }
+  .feedback { min-height:28px; font-weight:750; margin-top:15px; line-height:1.45; }
+  .feedback.good { color:var(--good); }
+  .feedback.bad { color:var(--bad); }
+  .explain { color:var(--muted); font-weight:500; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  button.primary, button.secondary {
+    border:0; border-radius:13px; padding:12px 19px; font:inherit; font-weight:800; cursor:pointer;
+  }
+  button.primary { color:white; background:var(--blue); box-shadow:0 5px 12px #3568a833; }
+  button.primary:hover { background:#28578f; }
+  button.secondary { color:var(--navy); background:#e9eff5; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .result { text-align:center; padding:10px 2px; }
+  .score { font-size:clamp(2.7rem, 9vw, 4rem); font-weight:900; color:var(--teal); margin:8px 0; }
+  .result p { line-height:1.55; color:var(--muted); }
+  .small { margin-top:17px; font-size:.88rem; color:var(--muted); text-align:center; }
+  @media (max-width:520px) {
+    .wrap { padding:12px 11px 30px; }
+    header { padding:21px 19px; border-radius:19px; }
+    .card { border-radius:18px; }
+    .choice { padding:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">Deutsch · Klasse 7 · iPad-Quiz</span>
+    <h1>Balladen- und Sprachquiz</h1>
+    <p>„Der Fischer“, Balladenmerkmale, Reime, Metren, Adverbien und Pronomen – teste dein Wissen!</p>
+  </header>
+
+  <div class="barrow"><span id="progressText">Frage 1 von 18</span><span id="scoreText">Punkte: 0</span></div>
+  <div class="track" aria-label="Fortschritt"><div class="fill" id="progress"></div></div>
+  <main><section class="card" id="quiz" aria-live="polite"></section></main>
+  <p class="small">Tipp: Bei kniffligen Aufgaben kannst du einen Hinweis aufklappen. Lies die Rückmeldung nach jeder Antwort.</p>
+</div>
+<script>
+const fishImage = `
+<div class="imagebox" role="img" aria-label="Illustration: Ein Fischer sitzt am Ufer bei Abenddämmerung. Im Wasser erscheint eine geheimnisvolle Gestalt.">
+<svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7c77d"/><stop offset="1" stop-color="#d8e7e2"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#4e9eaa"/><stop offset="1" stop-color="#173d5a"/></linearGradient>
+  </defs>
+  <rect width="900" height="190" fill="url(#sky)"/>
+  <circle cx="710" cy="84" r="45" fill="#ffe9a9" opacity=".9"/>
+  <path d="M0 145 Q120 120 250 148 T500 142 T900 145 V205 H0Z" fill="#718d82" opacity=".55"/>
+  <rect y="185" width="900" height="145" fill="url(#water)"/>
+  <path d="M0 208 Q100 195 205 210 T410 207 T620 211 T900 205" fill="none" stroke="#b5e2d9" stroke-width="4" opacity=".75"/>
+  <path d="M0 253 Q130 238 260 254 T520 250 T780 255 T900 250" fill="none" stroke="#8bc7c4" stroke-width="3" opacity=".7"/>
+  <path d="M0 295 Q130 280 260 296 T520 291 T780 296 T900 292" fill="none" stroke="#8bc7c4" stroke-width="3" opacity=".5"/>
+  <path d="M0 180 Q180 167 330 190 Q275 226 198 231 Q96 222 0 245Z" fill="#324b43"/>
+  <path d="M280 198 L398 198" stroke="#6d5138" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="335" cy="151" r="15" fill="#26384a"/>
+  <path d="M323 168 Q342 164 349 184 L365 207 L340 214 L320 188Z" fill="#26384a"/>
+  <path d="M335 211 L317 233 M345 209 L362 227" stroke="#26384a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M345 171 Q430 157 506 180 T671 184" fill="none" stroke="#eee4c6" stroke-width="2"/>
+  <path d="M671 184 l-10 13 19 0Z" fill="#f2d796"/>
+  <path d="M602 207 Q620 184 640 204 Q653 217 674 204 Q668 229 640 229 Q614 229 602 207Z" fill="#d5c7ec" opacity=".92"/>
+  <path d="M628 205 Q640 190 650 205" fill="none" stroke="#fff0c9" stroke-width="4"/>
+  <circle cx="641" cy="198" r="5" fill="#f8e7bd"/>
+  <text x="40" y="48" fill="#17324d" font-size="21" font-family="sans-serif" font-weight="700">Was erzählt uns die Szene?</text>
+</svg>
+</div><p class="caption">Bildfrage: Achte auf Ort, Licht und die geheimnisvolle Gestalt im Wasser.</p>`;
+
+const questions = [
+  {topic:"Die Ballade „Der Fischer“", q:"Wo befindet sich der Fischer zu Beginn der Ballade?", options:["Auf einem Boot mitten auf dem Meer","Am Ufer eines Gewässers beim Angeln","In einem Haus nahe dem Wald","Auf einer Brücke über einem Fluss"], answer:1, tip:"Denk an den Titel und die erste Szene: Wo würde jemand sitzen, der angelt?", explain:"Der Fischer sitzt am Wasser und angelt."},
+  {topic:"Inhalt verstehen", q:"Was geschieht im Verlauf der Ballade mit dem Fischer?", options:["Er wird von einer geheimnisvollen Wasserfrau angelockt und verschwindet im Wasser.","Er fängt einen besonders großen Fisch und kehrt nach Hause zurück.","Er rettet ein Boot vor einem Sturm.","Er findet am Ufer einen Schatz."], answer:0, tip:"Die Begegnung mit der Gestalt im Wasser verändert die Situation des Fischers.", explain:"Die Wasserfrau lockt ihn mit ihrer Erscheinung und ihren Worten; am Ende verschwindet er im Wasser."},
+  {topic:"Inhalt verstehen", q:"Welche Wirkung hat die Wasserfrau auf den Fischer?", options:["Er wird neugierig und zugleich immer stärker in ihren Bann gezogen.","Er wird wütend und wirft seine Angel weg.","Er erkennt sie sofort als alte Bekannte.","Er schläft am Ufer ein."], answer:0, tip:"Achte darauf, wie der Fischer auf ihre Worte und das Wasser reagiert.", explain:"Der Fischer lässt sich von der Wasserfrau und dem Wasser faszinieren."},
+  {topic:"Balladenmerkmale", q:"Welche drei literarischen Gattungen verbindet eine Ballade typischerweise?", options:["Märchen, Sage und Fabel","Lyrik, Epik und Dramatik","Roman, Bericht und Kommentar","Drama, Sachtext und Tagebuch"], answer:1, tip:"Eine Ballade erzählt eine Handlung, klingt oft wie ein Gedicht und kann Figuren sprechen lassen.", explain:"Balladen verbinden lyrische, erzählende und dramatische Elemente."},
+  {topic:"Balladenmerkmale", q:"Welche Kombination passt besonders gut zu einer Ballade?", options:["Eine Handlung, Spannung und wörtliche Rede in Versform","Nur sachliche Informationen in Absätzen","Eine Liste mit Reimen ohne Handlung","Ein Gespräch ohne erzählende oder poetische Elemente"], answer:0, tip:"Überlege, was Balladen von einem gewöhnlichen Sachtext unterscheidet.", explain:"Balladen erzählen oft eine spannende Handlung in Versen und enthalten dramatische Szenen oder direkte Rede."},
+  {topic:"Reimformen", q:"Welches Reimschema ist ein Kreuzreim?", options:["AABB","ABBA","ABAB","ABCA"], answer:2, tip:"Beim Kreuzreim wechseln sich die Reimklänge ab: erst Zeile 1 mit 3, dann 2 mit 4.", explain:"Beim Kreuzreim reimen sich die Verse 1 und 3 sowie 2 und 4: ABAB."},
+  {topic:"Reimformen", q:"Welches Reimschema ist ein umarmender Reim?", options:["ABBA","AABB","ABAB","AAAA"], answer:0, tip:"Der Reim der äußeren Zeilen umschließt das Reimpaar in der Mitte.", explain:"Beim umarmenden Reim reimen sich Vers 1 und 4 sowie Vers 2 und 3: ABBA."},
+  {topic:"Reimformen", q:"Welches Reimschema ist ein Paarreim?", options:["ABAB","AABB","ABBA","ABCD"], answer:1, tip:"Beim Paarreim reimen sich immer zwei benachbarte Zeilen miteinander.", explain:"Beim Paarreim gehören die Reime paarweise zusammen: AABB."},
+  {topic:"Metren", q:"Wie ist ein Jambus aufgebaut?", options:["Betont – unbetont","Unbetont – betont","Betont – unbetont – unbetont","Unbetont – unbetont – betont"], answer:1, tip:"Sprich „vielleicht“ deutlich: Die Betonung liegt auf der zweiten Silbe.", explain:"Der Jambus hat das Muster unbetont – betont."},
+  {topic:"Metren", q:"Wie ist ein Trochäus aufgebaut?", options:["Betont – unbetont","Unbetont – betont","Unbetont – unbetont – betont","Betont – unbetont – unbetont"], answer:0, tip:"Sprich „Wasser“ laut: Welche Silbe betonst du zuerst?", explain:"Der Trochäus hat das Muster betont – unbetont."},
+  {topic:"Metren", q:"Wie ist ein Daktylus aufgebaut?", options:["Unbetont – betont","Betont – unbetont – unbetont","Unbetont – unbetont – betont","Betont – unbetont"], answer:1, tip:"Ein Daktylus beginnt mit einer betonten Silbe und hat danach zwei unbetonte.", explain:"Der Daktylus hat das Muster betont – unbetont – unbetont."},
+  {topic:"Metren", q:"Wie ist ein Anapäst aufgebaut?", options:["Betont – unbetont – unbetont","Betont – unbetont","Unbetont – unbetont – betont","Unbetont – betont"], answer:2, tip:"Beim Anapäst kommen zwei unbetonte Silben vor der betonten Silbe.", explain:"Der Anapäst hat das Muster unbetont – unbetont – betont."},
+  {topic:"Adverbien · Bildfrage", q:"Welche Stimmung vermittelt die abgebildete Szene am ehesten?", image:fishImage, options:["Heiter und ausgelassen","Geheimnisvoll und verlockend","Laut und hektisch","Sachlich und alltäglich"], answer:1, tip:"Beachte die Abendstimmung und die Gestalt, die geheimnisvoll aus dem Wasser auftaucht.", explain:"Abendlicht, Wasser und die geheimnisvolle Gestalt lassen die Szene rätselhaft und verlockend wirken."},
+  {topic:"Adverbien", q:"Welches Wort ist in diesem Satz ein Adverb? „Der Fischer wartet dort am Ufer.“", options:["Fischer","wartet","dort","Ufer"], answer:2, tip:"Adverbien können zum Beispiel angeben, wo etwas geschieht. Frage: Wo wartet der Fischer?", explain:"„Dort“ ist ein lokales Adverb und gibt den Ort an."},
+  {topic:"Adverbien", q:"Welches Adverb gibt an, wann etwas geschieht? „Morgen kehrt der Fischer vielleicht zurück.“", options:["Morgen","Fischer","der","zurück"], answer:0, tip:"Frage nach dem Zeitpunkt: Wann kehrt er vielleicht zurück?", explain:"„Morgen“ ist ein temporales Adverb und gibt an, wann etwas geschieht."},
+  {topic:"Pronomen", q:"Welche Wortart ist „ihn“ im Satz: „Die Wasserfrau sieht ihn.“?", options:["Personalpronomen","Possessivpronomen","Reflexivpronomen","Relativpronomen"], answer:0, tip:"Das Wort steht für eine Person und kann zum Beispiel anstelle eines Namens stehen.", explain:"„Ihn“ ist ein Personalpronomen in der 4. Fallform."},
+  {topic:"Pronomen", q:"Welches Wort ist ein Possessivpronomen beziehungsweise Possessivbegleiter?", options:["niemand","mein","dieser","wer"], answer:1, tip:"Es zeigt an, wem etwas gehört.", explain:"„Mein“ drückt einen Besitz oder eine Zugehörigkeit aus."},
+  {topic:"Pronomen", q:"Welches Wort ist im Satz ein Reflexivpronomen? „Der Fischer fragt sich, ob er träumt.“", options:["Fischer","ob","sich","er"], answer:2, tip:"Das Pronomen bezieht sich auf das Subjekt „Der Fischer“ zurück.", explain:"„Sich“ ist ein Reflexivpronomen und bezieht sich hier auf den Fischer zurück."},
+  {topic:"Pronomen", q:"Welches Wort ist ein Demonstrativpronomen? „Dieser Fischer hört der Wasserfrau zu.“", options:["Dieser","hört","der","zu"], answer:0, tip:"Demonstrativpronomen weisen besonders deutlich auf jemanden oder etwas hin.", explain:"„Dieser“ hebt den Fischer hervor und ist ein Demonstrativpronomen (hier als Begleiter verwendet)."},
+  {topic:"Pronomen", q:"Welches Wort ist im Satz ein Relativpronomen? „Der Fischer, der am Ufer sitzt, lauscht.“", options:["Fischer","der","am","lauscht"], answer:1, tip:"Das Pronomen leitet einen Nebensatz ein, der den Fischer näher beschreibt.", explain:"Das zweite „der“ leitet den Relativsatz ein und bezieht sich auf „Fischer“."},
+  {topic:"Pronomen", q:"Welches Wort ist ein Interrogativpronomen?", options:["jemand","welcher","sich","unser"], answer:1, tip:"Mit dieser Pronomenart stellt man eine Frage.", explain:"„Welcher“ kann als Fragepronomen verwendet werden, zum Beispiel: „Welcher Fischer?“"},
+  {topic:"Pronomen", q:"Welches Wort ist ein Indefinitpronomen?", options:["sie","dieser","jemand","dessen"], answer:2, tip:"Es bezeichnet eine Person oder Sache unbestimmt, nicht genau benannt.", explain:"„Jemand“ steht für eine nicht näher bestimmte Person."},
+  {topic:"Wortarten wiederholen", q:"Welche Wortart ist „geheimnisvoll“ im Satz: „Die geheimnisvolle Gestalt erscheint.“?", options:["Verb","Adjektiv","Artikel","Konjunktion"], answer:1, tip:"Das Wort beschreibt, wie die Gestalt ist.", explain:"„Geheimnisvoll“ ist ein Adjektiv und beschreibt das Nomen „Gestalt“."}
+];
+
+let index = 0;
+let score = 0;
+let locked = false;
+
+function render() {
+  const box = document.getElementById("quiz");
+  document.getElementById("progressText").textContent = `Frage ${index + 1} von ${questions.length}`;
+  document.getElementById("scoreText").textContent = `Punkte: ${score}`;
+  document.getElementById("progress").style.width = `${(index / questions.length) * 100}%`;
+  const item = questions[index];
+  locked = false;
+  box.innerHTML = `
+    <span class="topic">${item.topic}</span>
+    ${item.image || ""}
+    <h2>${item.q}</h2>
+    <div class="choices">${item.options.map((o,i)=>`
+      <label class="choice" id="choice-${i}">
+        <input type="radio" name="answer" value="${i}">
+        <span>${o}</span>
+      </label>`).join("")}
+    </div>
+    ${item.tip ? `<button type="button" class="hint" id="hintBtn" aria-expanded="false">💡 Tipp anzeigen</button><div class="hinttext" id="hintText">${item.tip}</div>` : ""}
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" class="primary" id="checkBtn">Antwort prüfen</button>
+      <button type="button" class="primary" id="nextBtn" style="display:none">${index === questions.length - 1 ? "Ergebnis ansehen" : "Nächste Frage →"}</button>
+    </div>`;
+  const hintBtn = document.getElementById("hintBtn");
+  if (hintBtn) hintBtn.addEventListener("click", () => {
+    const hint = document.getElementById("hintText");
+    const open = hint.classList.toggle("show");
+    hintBtn.setAttribute("aria-expanded", String(open));
+    hintBtn.textContent = open ? "💡 Tipp ausblenden" : "💡 Tipp anzeigen";
+  });
+  document.getElementById("checkBtn").addEventListener("click", checkAnswer);
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    index++;
+    if (index < questions.length) render(); else showResult();
+  });
+}
+
+function checkAnswer() {
+  if (locked) return;
+  const selected = document.querySelector('input[name="answer"]:checked');
+  const feedback = document.getElementById("feedback");
+  if (!selected) {
+    feedback.className = "feedback bad";
+    feedback.textContent = "Wähle zuerst eine Antwort aus.";
+    return;
+  }
+  locked = true;
+  const chosen = Number(selected.value);
+  const item = questions[index];
+  document.querySelectorAll(".choice").forEach(el => el.querySelector("input").disabled = true);
+  document.getElementById(`choice-${item.answer}`).classList.add("correct");
+  if (chosen === item.answer) {
+    score++;
+    feedback.className = "feedback good";
+    feedback.innerHTML = `Richtig! <span class="explain">${item.explain}</span>`;
+  } else {
+    document.getElementById(`choice-${chosen}`).classList.add("incorrect");
+    feedback.className = "feedback bad";
+    feedback.innerHTML = `Noch nicht ganz. <span class="explain">${item.explain}</span>`;
+  }
+  document.getElementById("scoreText").textContent = `Punkte: ${score}`;
+  document.getElementById("checkBtn").style.display = "none";
+  document.getElementById("nextBtn").style.display = "inline-block";
+}
+function showResult() {
+  document.getElementById("progressText").textContent = "Quiz abgeschlossen";
+  document.getElementById("scoreText").textContent = `Punkte: ${score} / ${questions.length}`;
+  document.getElementById("progress").style.width = "100%";
+  let message = score >= 20 ? "Klasse! Du kennst dich mit Balladen und Wortarten richtig gut aus." :
+                score >= 14 ? "Gut gemacht! Ein paar Themen kannst du noch einmal wiederholen." :
+                "Guter Anfang! Schau dir Reimschemata, Metren und Pronomen noch einmal an.";
+  document.getElementById("quiz").innerHTML = `
+    <div class="result">
+      <span class="topic">Geschafft!</span>
+      <h2>Dein Ergebnis</h2>
+      <div class="score">${score} / ${questions.length}</div>
+      <p>${message}</p>
+      <button type="button" class="primary" id="restart">Quiz noch einmal starten</button>
+    </div>`;
+  document.getElementById("restart").addEventListener("click", () => { index = 0; score = 0; render(); });
+}
+render();
+</script>
+</body>
+</html>
